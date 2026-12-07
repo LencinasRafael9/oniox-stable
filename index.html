@@ -875,7 +875,7 @@
     </div>
   </div>
 
-  <script>
+ <script>
     const SUPABASE_URL = "https://wzdrntivusejuiijjwuw.supabase.co";
     const SUPABASE_ANON_KEY = "sb_publishable_xjC0N1IdkW084Sp7BWa86g_gPUkQl4S";
 
@@ -916,4 +916,635 @@
       5: { brand: "Coca-Cola / Paramount", desc: "Consolidación de las franquicias icónicas globales y la industria del cine.", sector: "Bebidas y Medios" },
       6: { brand: "Porsche AG", desc: "Diseño aerodinámico maestro y alto desempeño en ingeniería alemana.", sector: "Automotriz de Precisión" },
       7: { brand: "Amazon.com", desc: "Arquitectura de distribución masiva y computación en la nube para el mundo.", sector: "Comercio y Cloud" },
-      8: { brand: "Google (Alphabet)", desc: "Organización universal del conocimiento
+      8: { brand: "Google (Alphabet)", desc: "Organización universal del conocimiento humano y algoritmos relacionales.", sector: "Inteligencia e Información" },
+      9: { brand: "Netflix / Oracle", desc: "Bases de datos a gran escala y evolución del consumo de medios vía suscripción.", sector: "Sistemas Digitales" },
+      10: { brand: "Tesla / Microsoft", desc: "Ecosistemas operativos dominantes y transición hacia la propulsión autónoma.", sector: "Software y Movilidad" },
+      11: { brand: "Sony / SpaceX", desc: "Miniaturización tecnológica electrónica y cohetería orbital reconfigurable.", sector: "Aeroespacial y Hardware" },
+      12: { brand: "Rolex / Boeing", desc: "Cronométrica suiza inalterable y la fundación de la aviación comercial.", sector: "Alta Relojería y Aeronáutica" }
+    };
+
+    const nameInput = document.getElementById("name");
+    const emailInput = document.getElementById("email");
+    const dayInput = document.getElementById("day_input");
+    const monthInput = document.getElementById("month_input");
+    const yearInput = document.getElementById("year_input");
+
+    const avatarImg = document.getElementById("avatar-img");
+    const sentinelPlate = document.getElementById("sentinel-plate");
+    const plateText = document.getElementById("plate-text");
+    const placeholderBox = document.getElementById("placeholder-box");
+    const sentinelLabel = document.getElementById("sentinel-label");
+    const sentinelRange = document.getElementById("sentinel-range");
+    const pillBadge = document.getElementById("pill-badge");
+    const displayAngle = document.getElementById("display-angle");
+    const displayDay = document.getElementById("display-day");
+    const displayTribe = document.getElementById("display-tribe");
+    const displayStatus = document.getElementById("display-status");
+
+    const shareControls = document.getElementById("share-controls");
+    const btnShareWa = document.getElementById("btn-share-wa");
+    const btnDownloadCard = document.getElementById("btn-download-card");
+
+    const celebsTitle = document.getElementById("celebs-title");
+    const curatedCelebsBox = document.getElementById("curated-celebs-box");
+    const celebsDesc = document.getElementById("celebs-desc");
+    const celebsMeta = document.getElementById("celebs-meta");
+    const btnOpenBirths = document.getElementById("btn-open-births");
+
+    const ephemTitle = document.getElementById("ephem-title");
+    const ephemDesc = document.getElementById("ephem-desc");
+    const ephemMeta = document.getElementById("ephem-meta");
+    const btnOpenEvents = document.getElementById("btn-open-events");
+
+    const brandTwinTitle = document.getElementById("brand-twin-title");
+    const brandTwinDesc = document.getElementById("brand-twin-desc");
+    const brandTwinMeta = document.getElementById("brand-twin-meta");
+
+    const zodiacCombinedTitle = document.getElementById("zodiac-combined-title");
+    const zodiacCombinedDesc = document.getElementById("zodiac-combined-desc");
+    const zodiacCombinedMeta = document.getElementById("zodiac-combined-meta");
+
+    const modalContainer = document.getElementById("modal-container");
+    const modalHeading = document.getElementById("modal-heading");
+    const modalContent = document.getElementById("modal-content");
+    const modalClose = document.getElementById("modal-close");
+
+    let currentCuratedItems = [];
+    let currentWikipediaBirths = [];
+    let currentWikipediaEvents = [];
+
+    let currentActiveData = {
+      name: "",
+      email: "",
+      day: null,
+      month: null,
+      year: null,
+      dayOfYear: null,
+      orbitalDegree: null,
+      sentinelId: null,
+      tribeCode: "0000"
+    };
+
+    function getDayOfYear(date) {
+      const start = new Date(date.getFullYear(), 0, 0);
+      const diff = (date - start) + ((start.getTimezoneOffset() - date.getTimezoneOffset()) * 60 * 1000);
+      return Math.floor(diff / (1000 * 60 * 60 * 24));
+    }
+
+    function getWesternZodiac(day, month) {
+      if ((month === 3 && day >= 21) || (month === 4 && day <= 19)) return { sign: "Aries", elem: "Fuego" };
+      if ((month === 4 && day >= 20) || (month === 5 && day <= 20)) return { sign: "Tauro", elem: "Tierra" };
+      if ((month === 5 && day >= 21) || (month === 6 && day <= 20)) return { sign: "Géminis", elem: "Aire" };
+      if ((month === 6 && day >= 21) || (month === 7 && day <= 22)) return { sign: "Cáncer", elem: "Agua" };
+      if ((month === 7 && day >= 23) || (month === 8 && day <= 22)) return { sign: "Leo", elem: "Fuego" };
+      if ((month === 8 && day >= 23) || (month === 9 && day <= 22)) return { sign: "Virgo", elem: "Tierra" };
+      if ((month === 9 && day >= 23) || (month === 10 && day <= 22)) return { sign: "Libra", elem: "Aire" };
+      if ((month === 10 && day >= 23) || (month === 11 && day <= 21)) return { sign: "Escorpio", elem: "Agua" };
+      if ((month === 11 && day >= 22) || (month === 12 && day <= 21)) return { sign: "Sagitario", elem: "Fuego" };
+      if ((month === 12 && day >= 22) || (month === 1 && day <= 19)) return { sign: "Capricornio", elem: "Tierra" };
+      if ((month === 1 && day >= 20) || (month === 2 && day <= 18)) return { sign: "Acuario", elem: "Aire" };
+      return { sign: "Piscis", elem: "Agua" };
+    }
+
+    function getEasternZodiac(year) {
+      const animals = [
+        "Rata", "Buey", "Tigre", "Conejo", "Dragón", "Serpiente",
+        "Caballo", "Cabra", "Mono", "Gallo", "Perro", "Cerdo"
+      ];
+      const lastDigit = year % 10;
+      let element = "";
+      let polarity = (year % 2 === 0) ? "Yang (+)" : "Yin (-)";
+
+      if (lastDigit === 0 || lastDigit === 1) element = "Metal";
+      else if (lastDigit === 2 || lastDigit === 3) element = "Agua";
+      else if (lastDigit === 4 || lastDigit === 5) element = "Madera";
+      else if (lastDigit === 6 || lastDigit === 7) element = "Fuego";
+      else element = "Tierra";
+
+      const animalIndex = (year - 4) % 12;
+      const normalizedIndex = (animalIndex + 12) % 12;
+      return { animal: animals[normalizedIndex], element, polarity };
+    }
+
+    dayInput.addEventListener("input", function() {
+      const clean = this.value.replace(/\D/g, "").slice(0, 2);
+      this.value = clean;
+      evaluateDate();
+      if (clean.length === 2) {
+        setTimeout(() => {
+          monthInput.focus();
+          monthInput.select();
+        }, 10);
+      }
+    });
+
+    monthInput.addEventListener("input", function() {
+      const clean = this.value.replace(/\D/g, "").slice(0, 2);
+      this.value = clean;
+      evaluateDate();
+      if (clean.length === 2) {
+        setTimeout(() => {
+          yearInput.focus();
+          yearInput.select();
+        }, 10);
+      }
+    });
+
+    yearInput.addEventListener("input", function() {
+      this.value = this.value.replace(/\D/g, "").slice(0, 4);
+      evaluateDate();
+    });
+
+    monthInput.addEventListener("keydown", function(e) {
+      if (e.key === "Backspace" && this.value.length === 0) {
+        dayInput.focus();
+      }
+    });
+
+    yearInput.addEventListener("keydown", function(e) {
+      if (e.key === "Backspace" && this.value.length === 0) {
+        monthInput.focus();
+      }
+    });
+
+    nameInput.addEventListener("input", evaluateDate);
+
+    async function fetchCuratedResonances(month, day) {
+      currentCuratedItems = [];
+      curatedCelebsBox.style.display = "none";
+      curatedCelebsBox.innerHTML = "";
+
+      if (!supabaseClient) return;
+
+      try {
+        const { data, error } = await supabaseClient
+          .from("efemerides_curadas")
+          .select("*")
+          .eq("dia", day)
+          .eq("mes", month)
+          .order("prioridad", { ascending: true });
+
+        if (!error && data && data.length > 0) {
+          currentCuratedItems = data;
+          const highlightLines = data.map(item => {
+            const yr = item.anio ? ` (${item.anio})` : "";
+            return `★ <strong>[${item.etiqueta}] ${item.nombre}${yr}</strong>: ${item.descripcion}`;
+          });
+          curatedCelebsBox.innerHTML = highlightLines.join("<br>");
+          curatedCelebsBox.style.display = "block";
+        }
+      } catch (e) {
+        console.warn("Consulta curada:", e);
+      }
+    }
+
+    async function fetchWikipediaResonances(month, day, userName) {
+      const mm = String(month).padStart(2, "0");
+      const dd = String(day).padStart(2, "0");
+      const monthName = monthsNames[month - 1];
+
+      celebsTitle.innerText = `Sintonía del ${day} de ${monthName}`;
+      celebsDesc.innerText = "Sincronizando registros célebres...";
+      ephemTitle.innerText = `Efeméride #${mm}${dd}`;
+      ephemDesc.innerText = "Consultando archivo histórico global...";
+
+      btnOpenBirths.style.display = "none";
+      btnOpenEvents.style.display = "none";
+
+      await fetchCuratedResonances(month, day);
+
+      try {
+        const response = await fetch(`https://es.wikipedia.org/api/rest_v1/feed/onthisday/all/${mm}/${dd}`, {
+          headers: { "Api-User-Agent": "ONIOX-App/1.0" }
+        });
+
+        if (!response.ok) throw new Error("API no disponible");
+
+        const data = await response.json();
+        currentWikipediaBirths = data.births || [];
+        currentWikipediaEvents = data.events || [];
+
+        const totalCount = currentCuratedItems.length + currentWikipediaBirths.length;
+
+        if (currentWikipediaBirths.length > 0) {
+          const sorted = [...currentWikipediaBirths].sort((a, b) => {
+            const lenA = (a.pages && a.pages[0] && a.pages[0].extract) ? a.pages[0].extract.length : 0;
+            const lenB = (b.pages && b.pages[0] && b.pages[0].extract) ? b.pages[0].extract.length : 0;
+            return lenB - lenA;
+          });
+
+          const topFigures = sorted.slice(0, 4).map(b => `${b.text.split(',')[0]} (${b.year})`);
+          const userHeader = userName ? `${userName}, también nacieron hoy: ` : "";
+
+          celebsDesc.innerText = `${userHeader}${topFigures.join(" • ")}.`;
+          celebsMeta.innerText = `${totalCount} registros sincronizados`;
+          btnOpenBirths.innerText = `Ver los ${totalCount} registros →`;
+          btnOpenBirths.style.display = "inline-block";
+        } else if (currentCuratedItems.length > 0) {
+          celebsDesc.innerText = "";
+          celebsMeta.innerText = `${currentCuratedItems.length} registro destacado`;
+          btnOpenBirths.innerText = `Ver detalle completo →`;
+          btnOpenBirths.style.display = "inline-block";
+        }
+
+        if (currentWikipediaEvents.length > 0) {
+          const topEvent = currentWikipediaEvents.find(e => e.year >= 1800 && e.year <= 2010) || currentWikipediaEvents[0];
+          ephemDesc.innerText = `(${topEvent.year}): ${topEvent.text}`;
+          ephemMeta.innerText = `Hito Histórico • Día Solar ${dd}/${mm}`;
+          btnOpenEvents.innerText = `Ver otros ${currentWikipediaEvents.length} hitos →`;
+          btnOpenEvents.style.display = "inline-block";
+        }
+      } catch (err) {
+        const userHeader = userName ? `${userName}, ` : "";
+        celebsDesc.innerText = `${userHeader}Figuras de relieve de la ciencia, la literatura, el deporte y el arte nacidas el ${day} de ${monthName}.`;
+        celebsMeta.innerText = "Conexión local activa";
+        ephemDesc.innerText = `Alineación solar e hitos históricos de la jornada ${day} de ${monthName}.`;
+      }
+    }
+
+    btnOpenBirths.addEventListener("click", () => {
+      const d = dayInput.value;
+      const m = parseInt(monthInput.value, 10);
+      const mName = monthsNames[m - 1] || "";
+      const userName = nameInput.value.trim();
+
+      modalHeading.innerText = `Sincronía del ${d} de ${mName}`;
+      
+      let html = "";
+      if (userName) {
+        html += `
+          <div class="modal-list-item" style="border-left: 3px solid var(--accent-cyan); padding-left: 10px; background: rgba(0, 210, 255, 0.05);">
+            <strong>${userName}</strong>
+            <span>Miembro de la Red ONIOX • Sincronizado en esta coordenada</span>
+          </div>
+        `;
+      }
+
+      currentCuratedItems.forEach(item => {
+        const yr = item.anio ? `Año ${item.anio}` : "Efeméride Destacada";
+        html += `
+          <div class="modal-list-item" style="border-left: 3px solid var(--accent-gold); padding-left: 10px; background: rgba(255, 209, 102, 0.08);">
+            <strong style="color: var(--accent-gold);">★ [${item.etiqueta}] ${item.nombre}</strong>
+            <div>${item.descripcion}</div>
+            <span>${yr} • Archivo Curado ONIOX</span>
+          </div>
+        `;
+      });
+
+      currentWikipediaBirths.forEach(item => {
+        const nameAndRole = item.text;
+        const year = item.year ? `Año ${item.year}` : "Fecha histórica";
+        html += `
+          <div class="modal-list-item">
+            <strong>${nameAndRole}</strong>
+            <span>${year}</span>
+          </div>
+        `;
+      });
+
+      modalContent.innerHTML = html;
+      modalContainer.style.display = "flex";
+    });
+
+    btnOpenEvents.addEventListener("click", () => {
+      const d = dayInput.value;
+      const m = parseInt(monthInput.value, 10);
+      const mName = monthsNames[m - 1] || "";
+
+      modalHeading.innerText = `Acontecimientos históricos del ${d} de ${mName}`;
+      
+      let html = "";
+      currentWikipediaEvents.forEach(item => {
+        html += `
+          <div class="modal-list-item">
+            <strong>(${item.year})</strong>
+            <div>${item.text}</div>
+          </div>
+        `;
+      });
+
+      modalContent.innerHTML = html;
+      modalContainer.style.display = "flex";
+    });
+
+    modalClose.addEventListener("click", () => {
+      modalContainer.style.display = "none";
+    });
+
+    modalContainer.addEventListener("click", (e) => {
+      if (e.target === modalContainer) modalContainer.style.display = "none";
+    });
+
+    let debounceTimer = null;
+
+    function evaluateDate() {
+      const d = parseInt(dayInput.value, 10);
+      const m = parseInt(monthInput.value, 10);
+      let y = parseInt(yearInput.value, 10);
+      const userName = nameInput.value.trim();
+      const currentYear = new Date().getFullYear();
+
+      if (!d || !m || d < 1 || d > 31 || m < 1 || m > 12) {
+        avatarImg.style.display = "none";
+        sentinelPlate.style.display = "none";
+        placeholderBox.style.display = "flex";
+        sentinelLabel.innerText = "Esperando Coordenada";
+        sentinelRange.innerText = "Completa tu día y mes en el formulario";
+        pillBadge.innerText = "SISTEMA EN ESPERA";
+        displayAngle.innerText = "---°";
+        displayDay.innerText = "--- / 365";
+        displayTribe.innerText = "#----";
+        displayStatus.innerText = "EN ESPERA";
+        displayStatus.style.color = "var(--text-muted)";
+        curatedCelebsBox.style.display = "none";
+        btnOpenBirths.style.display = "none";
+        btnOpenEvents.style.display = "none";
+        shareControls.style.display = "none";
+        return;
+      }
+
+      const yearToUse = (y && y >= 1900 && y <= currentYear) ? y : currentYear;
+
+      const mInfo = monthsData[m - 1];
+      sentinelLabel.innerText = `Centinela ${mInfo.id}`;
+      sentinelRange.innerText = `Custodio de ${mInfo.name} — Grados ${mInfo.deg}`;
+      pillBadge.innerText = "ARQUETIPO IDENTIFICADO";
+
+      avatarImg.src = `centinela-${mInfo.id}.png`;
+      placeholderBox.style.display = "none";
+      avatarImg.style.display = "block";
+
+      const dateObj = new Date(yearToUse, m - 1, d);
+      const dayOfYear = getDayOfYear(dateObj);
+      const orbitAngle = parseFloat(((dayOfYear / 365) * 360).toFixed(2));
+      const mm = String(m).padStart(2, "0");
+      const dd = String(d).padStart(2, "0");
+
+      const internationalTribeCode = `TRIBE #${mm}${dd}`;
+
+      plateText.innerText = internationalTribeCode;
+      sentinelPlate.style.display = "block";
+
+      displayAngle.innerText = `${orbitAngle}°`;
+      displayDay.innerText = `${String(dayOfYear).padStart(3, "0")} / 365`;
+      displayTribe.innerText = internationalTribeCode;
+
+      if (displayStatus.innerText !== "SINCRONIZADO") {
+        displayStatus.innerText = "NO GUARDADO";
+        displayStatus.style.color = "#ffb020";
+      }
+
+      currentActiveData = {
+        name: userName || "Ciudadano ONIOX",
+        email: emailInput.value.trim(),
+        day: d,
+        month: m,
+        year: yearToUse,
+        dayOfYear: dayOfYear,
+        orbitalDegree: orbitAngle,
+        sentinelId: m,
+        tribeCode: `${mm}${dd}`
+      };
+
+      shareControls.style.display = "flex";
+
+      const west = getWesternZodiac(d, m);
+      const east = getEasternZodiac(yearToUse);
+      zodiacCombinedTitle.innerText = `${west.sign} • ${east.animal}`;
+      zodiacCombinedDesc.innerText = `Signo Solar occidental de elemento ${west.elem}, conjugado con la rama oriental de ${east.animal} de ${east.element}.`;
+      zodiacCombinedMeta.innerText = `Polaridad: ${east.polarity} • Elemento: ${west.elem}`;
+
+      const corp = corporateArchetypes[m];
+      brandTwinTitle.innerText = corp.brand;
+      brandTwinDesc.innerText = corp.desc;
+      brandTwinMeta.innerText = `Sector: ${corp.sector}`;
+
+      clearTimeout(debounceTimer);
+      debounceTimer = setTimeout(() => {
+        fetchWikipediaResonances(m, d, userName);
+      }, 300);
+    }
+
+    btnShareWa.addEventListener("click", () => {
+      const sentinel = currentActiveData.sentinelId || '1';
+      const degree = currentActiveData.orbitalDegree || '0';
+      const tribe = currentActiveData.tribeCode || '0000';
+      
+      const text = `🌐 Sincronicé mi coordenada en ONIOX.APP.\n\n🛡 Mi Centinela es el #${sentinel}\n📍 Coordenada Solar: ${degree}°\n🆔 Matrícula de Tribu: #${tribe}\n\n¿Cuál es tu posición en la red orbital? Descúbrelo aquí:\nhttps://oniox-stable.vercel.app`;
+      
+      const url = `https://api.whatsapp.com/send?text=${encodeURIComponent(text)}`;
+      window.open(url, '_blank');
+    });
+
+    btnDownloadCard.addEventListener("click", () => {
+      const name = (currentActiveData.name || "CIUDADANO ONIOX").toUpperCase();
+      const degree = `${currentActiveData.orbitalDegree || 0}°`;
+      const sentinel = `#${currentActiveData.sentinelId || 1}`;
+      const tribe = `#${currentActiveData.tribeCode || '0000'}`;
+      const dayYear = `${String(currentActiveData.dayOfYear || 1).padStart(3, '0')} / 365`;
+
+      const canvas = document.createElement('canvas');
+      canvas.width = 1080;
+      canvas.height = 1920;
+      const ctx = canvas.getContext('2d');
+
+      ctx.fillStyle = '#060911';
+      ctx.fillRect(0, 0, 1080, 1920);
+
+      const radial = ctx.createRadialGradient(540, 960, 80, 540, 960, 750);
+      radial.addColorStop(0, 'rgba(0, 210, 255, 0.16)');
+      radial.addColorStop(0.6, 'rgba(58, 123, 213, 0.04)');
+      radial.addColorStop(1, 'rgba(6, 9, 17, 0)');
+      ctx.fillStyle = radial;
+      ctx.fillRect(0, 0, 1080, 1920);
+
+      ctx.lineWidth = 4;
+      ctx.strokeStyle = 'rgba(0, 210, 255, 0.35)';
+      ctx.strokeRect(60, 60, 960, 1800);
+
+      ctx.lineWidth = 1;
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.12)';
+      ctx.strokeRect(76, 76, 928, 1768);
+
+      ctx.fillStyle = '#ffffff';
+      ctx.font = 'bold 54px monospace';
+      ctx.textAlign = 'center';
+      ctx.fillText('O N I O X', 540, 210);
+
+      ctx.fillStyle = '#00d2ff';
+      ctx.font = '24px sans-serif';
+      ctx.fillText('RED GLOBAL DE AFINIDAD TEMPORAL', 540, 265);
+
+      ctx.beginPath();
+      ctx.arc(540, 600, 190, Math.PI * 0.95, Math.PI * 1.85, false);
+      ctx.lineWidth = 18;
+      ctx.strokeStyle = '#00d2ff';
+      ctx.lineCap = 'round';
+      ctx.stroke();
+
+      ctx.beginPath();
+      ctx.arc(540, 600, 190, Math.PI * -0.05, Math.PI * 0.85, false);
+      ctx.stroke();
+
+      ctx.beginPath();
+      ctx.arc(540, 600, 28, 0, Math.PI * 2);
+      ctx.fillStyle = '#ffffff';
+      ctx.shadowColor = '#00d2ff';
+      ctx.shadowBlur = 40;
+      ctx.fill();
+      ctx.shadowBlur = 0;
+
+      ctx.fillStyle = '#ffffff';
+      ctx.font = 'bold 60px sans-serif';
+      ctx.fillText(name, 540, 980);
+
+      ctx.fillStyle = '#8a99ad';
+      ctx.font = 'bold 30px monospace';
+      ctx.fillText('MATRÍCULA DE TRIBU', 540, 1100);
+
+      ctx.fillStyle = '#00d2ff';
+      ctx.font = 'bold 84px monospace';
+      ctx.fillText(tribe, 540, 1190);
+
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.03)';
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.1)';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.roundRect(140, 1280, 800, 260, 20);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.beginPath();
+      ctx.moveTo(406, 1310);
+      ctx.lineTo(406, 1510);
+      ctx.moveTo(672, 1310);
+      ctx.lineTo(672, 1510);
+      ctx.stroke();
+
+      ctx.fillStyle = '#8a99ad';
+      ctx.font = '22px monospace';
+      ctx.fillText('COORDENADA', 273, 1360);
+      ctx.fillStyle = '#ffffff';
+      ctx.font = 'bold 44px sans-serif';
+      ctx.fillText(degree, 273, 1445);
+
+      ctx.fillStyle = '#8a99ad';
+      ctx.font = '22px monospace';
+      ctx.fillText('CENTINELA', 540, 1360);
+      ctx.fillStyle = '#00d2ff';
+      ctx.font = 'bold 44px sans-serif';
+      ctx.fillText(sentinel, 540, 1445);
+
+      ctx.fillStyle = '#8a99ad';
+      ctx.font = '22px monospace';
+      ctx.fillText('DÍA SOLAR', 807, 1360);
+      ctx.fillStyle = '#ffffff';
+      ctx.font = 'bold 38px monospace';
+      ctx.fillText(dayYear, 807, 1445);
+
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.6)';
+      ctx.font = '26px sans-serif';
+      ctx.fillText('Calcula tu coordenada en oniox-stable.vercel.app', 540, 1720);
+
+      const link = document.createElement('a');
+      link.download = `ONIOX-CREDENCIAL-${currentActiveData.tribeCode}.png`;
+      link.href = canvas.toDataURL('image/png');
+      link.click();
+    });
+
+    const submitBtn = document.getElementById("submit-btn");
+    const statusMsg = document.getElementById("status");
+
+    submitBtn.addEventListener("click", async () => {
+      const d = parseInt(dayInput.value, 10);
+      const m = parseInt(monthInput.value, 10);
+      const y = parseInt(yearInput.value, 10);
+      const fullName = nameInput.value.trim();
+      const rawEmail = emailInput.value.trim().toLowerCase();
+      const currentYear = new Date().getFullYear();
+
+      if (!fullName) {
+        alert("Por favor ingresa tu nombre o alias.");
+        nameInput.focus();
+        return;
+      }
+
+      if (rawEmail) {
+        const emailValid = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(rawEmail);
+        if (!emailValid) {
+          alert("El correo ingresado no parece válido. Corrígelo o déjalo vacío si prefieres registrarte sin email.");
+          emailInput.focus();
+          return;
+        }
+      }
+
+      if (!d || !m || !y || y < 1900 || y > currentYear || d < 1 || d > 31 || m < 1 || m > 12) {
+        alert(`Por favor completa un día (1-31), mes (1-12) y año (1900-${currentYear}) válidos.`);
+        return;
+      }
+
+      submitBtn.disabled = true;
+      submitBtn.innerText = "REGISTRANDO...";
+      statusMsg.style.display = "block";
+      statusMsg.style.color = "var(--accent-cyan)";
+      statusMsg.innerText = "Guardando en ONIOX...";
+
+      const mm = String(m).padStart(2, "0");
+      const dd = String(d).padStart(2, "0");
+      const formattedDate = `${y}-${mm}-${dd}`;
+
+      const dateObj = new Date(y, m - 1, d);
+      const dayOfYear = getDayOfYear(dateObj);
+      const orbitAngle = parseFloat(((dayOfYear / 365) * 360).toFixed(2));
+      const sentinelId = m;
+
+      let supabaseOk = false;
+
+      if (supabaseClient) {
+        try {
+          const payload = {
+            full_name: fullName,
+            email: rawEmail || null,
+            birth_date: formattedDate,
+            day_of_year: dayOfYear,
+            orbital_degree: orbitAngle,
+            sentinel_id: sentinelId
+          };
+
+          const { error } = await supabaseClient
+            .from("tribe_members")
+            .insert([payload]);
+
+          if (error) {
+            console.error("Supabase Error:", error.message);
+            statusMsg.style.color = "#ff4444";
+            statusMsg.innerText = "Error: " + error.message;
+          } else {
+            supabaseOk = true;
+          }
+        } catch (err) {
+          console.error("Conexión error:", err);
+          statusMsg.style.color = "#ff4444";
+          statusMsg.innerText = "Fallo de conexión.";
+        }
+      }
+
+      if (supabaseOk) {
+        statusMsg.style.color = "#00d2ff";
+        statusMsg.innerText = `¡Registrado con éxito! Coordenada ${orbitAngle}° asegurada.`;
+        displayStatus.innerText = "SINCRONIZADO";
+        displayStatus.style.color = "#00d2ff";
+        submitBtn.disabled = false;
+        submitBtn.innerText = "REGISTRO CONFIRMADO";
+      } else {
+        submitBtn.disabled = false;
+        submitBtn.innerText = "REINTENTAR REGISTRO";
+      }
+    });
+
+    if (dayInput.value || monthInput.value) {
+      evaluateDate();
+    }
+  </script>
+</body>
+</html>
