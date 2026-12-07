@@ -8,7 +8,7 @@
   <meta property="og:title" content="ONIOX.APP — Red Global de Afinidad Temporal">
   <meta property="og:description" content="Cada fecha de nacimiento define una coordenada exacta en el ciclo solar. Calcula tu posición y encuentra a tus gemelos temporales.">
   <meta property="og:type" content="website">
-  <meta property="og:url" content="https://oniox-stable.vercel.app/tribu/index.html">
+  <meta property="og:url" content="https://oniox-stable.vercel.app">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
@@ -803,4 +803,117 @@
           <div class="viral-share-container" id="share-controls">
             <button type="button" class="btn-share-wa" id="btn-share-wa">
               <svg width="20" height="20" fill="currentColor" viewBox="0 0 24 24">
-                <path d="M.
+                <path d="M.057 24l1.687-6.163c-1.041-1.804-1.588-3.849-1.587-5.946.003-6.556 5.338-11.891 11.893-11.891 3.181.001 6.167 1.24 8.413 3.488 2.245 2.248 3.481 5.236 3.48 8.414-.003 6.557-5.338 11.892-11.893 11.892-1.99-.001-3.951-.5-5.688-1.448l-6.305 1.654zm6.597-3.807c1.676.995 3.276 1.591 5.392 1.592 5.448 0 9.886-4.434 9.889-9.885.002-5.462-4.415-9.89-9.881-9.892-5.452 0-9.887 4.434-9.889 9.884-.001 2.225.651 3.891 1.746 5.634l-.999 3.648 3.742-.981z"/>
+              </svg>
+              Compartir mi Centinela en WhatsApp
+            </button>
+            <button type="button" class="btn-download-card" id="btn-download-card">
+              <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5m0 0l5-5m-5 5V3"></path>
+              </svg>
+              Descargar Credencial Orbital (.PNG)
+            </button>
+          </div>
+
+        </div>
+      </div>
+
+    </div>
+
+    <div class="panel-card resonance-section">
+      <div class="panel-header">
+        <div class="panel-dot" style="background: var(--accent-purple); box-shadow: 0 0 10px var(--accent-purple);"></div>
+        <h2 class="panel-title">Resonancias Temporales del Día Exacto</h2>
+      </div>
+      <p class="panel-desc">Sincronía astronómica, efemérides históricas y nacimientos célebres sincronizados con tu día exacto de origen.</p>
+
+      <div class="resonance-grid">
+        
+        <div class="resonance-card">
+          <span class="resonance-tag">Nacimientos Célebres</span>
+          <h4 class="resonance-title" id="celebs-title">En espera</h4>
+          <div id="curated-celebs-box" class="curated-highlight"></div>
+          <p class="resonance-desc" id="celebs-desc">Completa tu nombre y fecha para sincronizar con quiénes compartes tu día exacto.</p>
+          <button type="button" id="btn-open-births" class="btn-expand-list" style="display: none;">Ver lista completa (0)</button>
+          <span class="resonance-meta" id="celebs-meta">Red: ONIOX + Wikipedia</span>
+        </div>
+
+        <div class="resonance-card">
+          <span class="resonance-tag">Hito Histórico Exacto</span>
+          <h4 class="resonance-title" id="ephem-title">En espera</h4>
+          <p class="resonance-desc" id="ephem-desc">Acontecimiento global y efeméride sincronizada con este día solar.</p>
+          <button type="button" id="btn-open-events" class="btn-expand-list" style="display: none;">Ver otros hitos históricos</button>
+          <span class="resonance-meta" id="ephem-meta">Archivo Histórico</span>
+        </div>
+
+        <div class="resonance-card">
+          <span class="resonance-tag">Gemelo Corporativo</span>
+          <h4 class="resonance-title" id="brand-twin-title">En espera</h4>
+          <p class="resonance-desc" id="brand-twin-desc">Grandes marcas e industrias fundadas en esta ventana temporal.</p>
+          <span class="resonance-meta" id="brand-twin-meta">Sector: ---</span>
+        </div>
+
+        <div class="resonance-card">
+          <span class="resonance-tag">Zodíaco & Elemento</span>
+          <h4 class="resonance-title" id="zodiac-combined-title">En espera</h4>
+          <p class="resonance-desc" id="zodiac-combined-desc">Signo solar astronómico y animal elemental chino según tu año de origen.</p>
+          <span class="resonance-meta" id="zodiac-combined-meta">Polaridad: ---</span>
+        </div>
+
+      </div>
+    </div>
+
+  </main>
+
+  <div id="modal-container" class="modal-overlay">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3 id="modal-heading" class="modal-title">Nacimientos Célebres Registrados</h3>
+        <button id="modal-close" class="btn-close-modal">&times;</button>
+      </div>
+      <div id="modal-content" class="modal-body"></div>
+    </div>
+  </div>
+
+  <script>
+    const SUPABASE_URL = "https://wzdrntivusejuiijjwuw.supabase.co";
+    const SUPABASE_ANON_KEY = "sb_publishable_xjC0N1IdkW084Sp7BWa86g_gPUkQl4S";
+
+    let supabaseClient = null;
+    try {
+      if (typeof supabase !== 'undefined') {
+        supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+      }
+    } catch (e) {
+      console.warn("Supabase init:", e);
+    }
+
+    const monthsNames = [
+      "enero", "febrero", "marzo", "abril", "mayo", "junio",
+      "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"
+    ];
+
+    const monthsData = [
+      { id: 1, name: "Enero", deg: "0° a 30°" },
+      { id: 2, name: "Febrero", deg: "30° a 60°" },
+      { id: 3, name: "Marzo", deg: "60° a 90°" },
+      { id: 4, name: "Abril", deg: "90° a 120°" },
+      { id: 5, name: "Mayo", deg: "120° a 150°" },
+      { id: 6, name: "Junio", deg: "150° a 180°" },
+      { id: 7, name: "Julio", deg: "180° a 210°" },
+      { id: 8, name: "Agosto", deg: "210° a 240°" },
+      { id: 9, name: "Septiembre", deg: "240° a 270°" },
+      { id: 10, name: "Octubre", deg: "270° a 300°" },
+      { id: 11, name: "Noviembre", deg: "300° a 330°" },
+      { id: 12, name: "Diciembre", deg: "330° a 360°" }
+    ];
+
+    const corporateArchetypes = {
+      1: { brand: "Apple Inc.", desc: "Revolución de la interfaz gráfica y computación personal moderna.", sector: "Tecnología / Computación" },
+      2: { brand: "Ferrari / Airbus", desc: "Ingeniería de velocidad pura y aviación aeroespacial transcontinental.", sector: "Alta Gama y Aeroespacial" },
+      3: { brand: "Mercedes-Benz", desc: "Pioneros absolutos de los motores de combustión y redes de movilidad terrestre.", sector: "Ingeniería Automotriz" },
+      4: { brand: "Ford / Shell", desc: "Estandarización industrial en serie e infraestructura energética internacional.", sector: "Energía y Producción" },
+      5: { brand: "Coca-Cola / Paramount", desc: "Consolidación de las franquicias icónicas globales y la industria del cine.", sector: "Bebidas y Medios" },
+      6: { brand: "Porsche AG", desc: "Diseño aerodinámico maestro y alto desempeño en ingeniería alemana.", sector: "Automotriz de Precisión" },
+      7: { brand: "Amazon.com", desc: "Arquitectura de distribución masiva y computación en la nube para el mundo.", sector: "Comercio y Cloud" },
+      8: { brand: "Google (Alphabet)", desc: "Organización universal del conocimiento
