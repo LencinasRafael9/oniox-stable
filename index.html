@@ -420,16 +420,16 @@
       display: none;
     }
 
-    .sentinel-plate-overlay {
+   .sentinel-plate-overlay {
       position: absolute;
-      bottom: 7.2%;
+      bottom: 6.8%;
       left: 50%;
       transform: translateX(-50%);
-      background: rgba(8, 11, 18, 0.94);
-      padding: 2px 14px;
-      border-radius: 4px;
-      border: 1px solid rgba(0, 210, 255, 0.4);
-      box-shadow: 0 0 12px rgba(0, 210, 255, 0.35);
+      background: #080b12;
+      padding: 6px 22px;
+      border-radius: 6px;
+      border: 1px solid rgba(0, 210, 255, 0.55);
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.9), 0 0 12px rgba(0, 210, 255, 0.35);
       display: none;
       pointer-events: none;
       z-index: 10;
@@ -1262,17 +1262,16 @@
         ctx.drawImage(img, 0, 0, 800, 1000);
       }
 
-      ctx.fillStyle = 'rgba(8, 11, 18, 0.92)';
-      ctx.fillRect(230, 895, 340, 48);
+     ctx.fillStyle = '#080b12';
+      ctx.fillRect(210, 865, 380, 72);
       ctx.strokeStyle = '#00d2ff';
-      ctx.lineWidth = 2;
-      ctx.strokeRect(230, 895, 340, 48);
+      ctx.lineWidth = 2.5;
+      ctx.strokeRect(210, 865, 380, 72);
 
       ctx.fillStyle = '#00d2ff';
-      ctx.font = 'bold 26px monospace';
+      ctx.font = 'bold 28px monospace';
       ctx.textAlign = 'center';
-      ctx.fillText(`TRIBE ${lastExplored.tribeCode} • ${lastExplored.angle}°`, 400, 928);
-
+      ctx.fillText(`TRIBE ${lastExplored.tribeCode} • ${lastExplored.angle}°`, 400, 910);
       const link = document.createElement('a');
       link.download = `ONIOX-TRIBE-${pad2(lastExplored.month)}${pad2(lastExplored.day)}.png`;
       link.href = canvas.toDataURL('image/png');
